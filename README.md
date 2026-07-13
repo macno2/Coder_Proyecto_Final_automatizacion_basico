@@ -1,4 +1,4 @@
-# Clasificación de Leads VIP — Ecosistema de Automatización IA
+# Clasificación de Leads VIP — Ecosistema de Automatización IA -
 
 Trabajo final del curso de Automatización con n8n. Un solo workflow que dispara, clasifica leads con
 IA (usando RAG sobre una base de conocimiento en Airtable), espera aprobación humana (HITL) y le
