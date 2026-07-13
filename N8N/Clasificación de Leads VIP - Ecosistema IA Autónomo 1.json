@@ -1,0 +1,1477 @@
+{
+  "name": "Clasificación de Leads VIP - Ecosistema IA Autónomo 1",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "airtableTokenApi",
+        "baseId": {
+          "__rl": true,
+          "value": "appPfNOT80mR2IiJO",
+          "mode": "id"
+        },
+        "tableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "tbl4Fm6akfDKUblrv"
+        },
+        "triggerField": "Creado",
+        "additionalFields": {
+          "viewId": "viw1gR9H5KtGlG7Rc"
+        }
+      },
+      "id": "9a3d5dbb-120b-466d-a3d4-43d2863de1dc",
+      "name": "Nuevo Lead Pendiente",
+      "type": "n8n-nodes-base.airtableTrigger",
+      "typeVersion": 1,
+      "position": [
+        -496,
+        240
+      ],
+      "notesInFlow": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "qESfpQLxh9aw4dTM",
+          "name": "Airtable account"
+        }
+      },
+      "notes": "Dispara SOLO cuando nace un registro nuevo en la vista 'Vista Pendientes' (Estado=Pendiente). Usa el campo 'Creado' (Created time) como referencia, por eso las actualizaciones posteriores del propio flujo no lo vuelven a disparar (evita bucles infinitos)."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "c1-nombre",
+              "leftValue": "={{ $json.fields.Nombre }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c2-email",
+              "leftValue": "={{ $json.fields.Email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c3-presupuesto",
+              "leftValue": "={{ $json.fields['Presupuesto Estimado'] }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "c4-empleados",
+              "leftValue": "={{ $json.fields.Empleados }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0f932674-e9a4-47a2-a1f5-820fce72fae3",
+      "name": "Validar Datos Completos",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appPfNOT80mR2IiJO",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblkkt3ddkxd3kht1",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Error ID": "=ERR-{{ $now.format('yyyyLLddHHmmss') }}",
+            "Lead": "={{ $json.fields['Lead ID'] }}",
+            "Tipo de Error": "Datos Incompletos",
+            "Mensaje de Error": "=Faltan datos obligatorios en el lead {{ $json['Lead ID'] }}. Nombre: \"{{ $json.Nombre }}\" | Email: \"{{ $('Nuevo Lead Pendiente').item.json.fields.Email }}\" | Presupuesto Estimado: \"{{ $('Nuevo Lead Pendiente').item.json.fields['Presupuesto Estimado'] }}\" | Empleados: \"{{ $('Nuevo Lead Pendiente').item.json.fields.Empleados }}\"",
+            "Fecha": "={{ $now.format('yyyy-LL-dd') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Error ID",
+              "displayName": "Error ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Lead",
+              "displayName": "Lead",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Tipo de Error",
+              "displayName": "Tipo de Error",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Fallo API OpenAI",
+                  "value": "Fallo API OpenAI"
+                },
+                {
+                  "name": "Datos Incompletos",
+                  "value": "Datos Incompletos"
+                },
+                {
+                  "name": "Fallo API Gmail",
+                  "value": "Fallo API Gmail"
+                },
+                {
+                  "name": "Otros",
+                  "value": "Otros"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Mensaje de Error",
+              "displayName": "Mensaje de Error",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Resuelto",
+              "displayName": "Resuelto",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "063f8b8a-43db-4213-95e8-697c41c64462",
+      "name": "Registrar Error - Datos Incompletos",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2,
+      "position": [
+        32,
+        432
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "qESfpQLxh9aw4dTM",
+          "name": "Airtable account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appPfNOT80mR2IiJO",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl4Fm6akfDKUblrv",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Validar Datos Completos').item.json.id }}",
+            "Estado": "Error- Datos Incompletos"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true
+            },
+            {
+              "id": "Lead ID",
+              "displayName": "Lead ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Empresa",
+              "displayName": "Empresa",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Cargo",
+              "displayName": "Cargo",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Presupuesto Estimado",
+              "displayName": "Presupuesto Estimado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Empleados",
+              "displayName": "Empleados",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Mensaje",
+              "displayName": "Mensaje",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Fuente",
+              "displayName": "Fuente",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Sitio Web",
+                  "value": "Sitio Web"
+                },
+                {
+                  "name": "LinkedIn",
+                  "value": "LinkedIn"
+                },
+                {
+                  "name": "Referido",
+                  "value": "Referido"
+                },
+                {
+                  "name": "Evento",
+                  "value": "Evento"
+                },
+                {
+                  "name": "Llamada Fria",
+                  "value": "Llamada Fria"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Pendiente",
+                  "value": "Pendiente"
+                },
+                {
+                  "name": "Enviado",
+                  "value": "Enviado"
+                },
+                {
+                  "name": "Rechazado por Humano",
+                  "value": "Rechazado por Humano"
+                },
+                {
+                  "name": "Error- Datos Incompletos",
+                  "value": "Error- Datos Incompletos"
+                },
+                {
+                  "name": "Error- Fallo de IA",
+                  "value": "Error- Fallo de IA"
+                },
+                {
+                  "name": "Error - Fallo API Gmail",
+                  "value": "Error - Fallo API Gmail"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Clasificacion IA",
+              "displayName": "Clasificacion IA",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "VIP",
+                  "value": "VIP"
+                },
+                {
+                  "name": "Estandar",
+                  "value": "Estandar"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Score IA",
+              "displayName": "Score IA",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Razonamiento IA",
+              "displayName": "Razonamiento IA",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Accion Recomendada IA",
+              "displayName": "Accion Recomendada IA",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Fecha Ingreso",
+              "displayName": "Fecha Ingreso",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Thread ID Gmail",
+              "displayName": "Thread ID Gmail",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Vendedor Asignado",
+              "displayName": "Vendedor Asignado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Email Vendedor",
+              "displayName": "Email Vendedor",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Creado",
+              "displayName": "Creado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Errores",
+              "displayName": "Errores",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "33bcb7e3-cf69-4b5a-bfd3-9099ab7b97dc",
+      "name": "Actualizar Lead - Error Datos",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2,
+      "position": [
+        288,
+        432
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "qESfpQLxh9aw4dTM",
+          "name": "Airtable account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appPfNOT80mR2IiJO",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblRLMVmxtUKSFJOn",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "id": "ce31d3a0-d8a9-49c1-8aba-0dd14d213e49",
+      "name": "Recuperar Criterios VIP",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2,
+      "position": [
+        32,
+        160
+      ],
+      "notesInFlow": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "qESfpQLxh9aw4dTM",
+          "name": "Airtable account"
+        }
+      },
+      "notes": "Paso de RAG: trae entera la tabla Criterios VIP (base de conocimiento) para fundamentar la clasificacion, en vez de tener las reglas escritas a mano en el prompt."
+    },
+    {
+      "parameters": {
+        "jsCode": "// Junta todos los criterios recuperados (puede ser 1 lead -> N filas de la tabla Criterios VIP)\n// en un unico bloque de texto, y lo adjunta al registro original del lead (que se perderia\n// si solo se devolviera la salida de este nodo de busqueda).\nconst lead = $('Validar Datos Completos').first().json;\nconst criterios = $input.all().map(item => item.json).filter(c => c.Activo);\n\nconst criteriosTexto = criterios.length\n  ? criterios.map(c => `- ${c.Criterio}: ${c.Descripcion}`).join('\\n')\n  : 'No hay criterios activos cargados en la base de conocimiento: usa tu mejor criterio general.';\n\nreturn [{\n  json: {\n    ...lead,\n    criteriosTexto\n  }\n}];\n"
+      },
+      "id": "d088a37f-d61d-465f-929f-b345a362880a",
+      "name": "Formatear Criterios",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        160
+      ],
+      "notesInFlow": true,
+      "notes": "Descarta los criterios con Activo=false y arma el texto que se inyecta en el prompt de sistema de la IA (RAG)."
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Sos un asistente de calificacion de leads para el equipo comercial de una empresa B2B de software y consultoria.\n\nTu tarea es analizar la informacion de un lead entrante y clasificarlo aplicando ESTRICTAMENTE los siguientes criterios de negocio, recuperados dinamicamente de la base de conocimiento (tabla Criterios VIP en Airtable):\n\n{{ $json.criteriosTexto }}\n\nSi el lead no cumple ninguno de los criterios anteriores pero igual parece un cliente real, es Estandar.\n\nRespondé UNICAMENTE con un objeto JSON valido, sin texto adicional ni marcado de codigo, con exactamente esta forma:\n{\"clasificacion\": \"VIP\" | \"Estandar\" | \"Descartado\", \"score\": <entero 0-100>, \"razonamiento\": \"<maximo 2 frases explicando el motivo, mencionando que criterio aplicaste>\", \"accion_recomendada\": \"<proxima accion concreta y breve para el vendedor>\"}",
+              "role": "system"
+            },
+            {
+              "content": "=Analiza este lead:\nNombre:{{ $json.fields.Nombre }} \nEmpresa: {{ $json.fields.Empresa }}\nCargo: {{ $json.fields.Cargo }}\nPresupuesto estimado:{{ $json.fields['Presupuesto Estimado'] }}  USD\nCantidad de empleados: {{ $json.fields.Empleados }}\nFuente del lead: {{ $json.fields.Fuente }}\nMensaje del lead: {{ $json.fields.Mensaje }}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {
+          "maxTokens": 600,
+          "temperature": 0.3
+        }
+      },
+      "id": "f571416d-067b-4d66-bba3-808ac0b04c55",
+      "name": "Clasificar Lead con IA",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1,
+      "position": [
+        480,
+        160
+      ],
+      "notesInFlow": true,
+      "retryOnFail": true,
+      "credentials": {
+        "openAiApi": {
+          "id": "lov9BlKjKRfavP67",
+          "name": "OpenAI account"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "notes": "Prompt dinamico (datos del lead via expresiones), Max Tokens=300 y modelo economico (gpt-4o-mini) para optimizar costos. Si la API falla, continua por la salida de error (rojo) en vez de romper el flujo."
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appPfNOT80mR2IiJO",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblkkt3ddkxd3kht1",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Error ID": "=ERR-{{ $now.format('yyyyLLddHHmmss') }}",
+            "Lead": "={{ [$('Nuevo Lead Pendiente').item.json.id] }}",
+            "Tipo de Error": "Fallo API OpenAI",
+            "Mensaje de Error": "=Fallo al procesar el lead {{ $('Nuevo Lead Pendiente').item.json['Lead ID'] }} con la API de OpenAI: {{ $json.error?.message || $json.error || 'Respuesta invalida o no-JSON de la IA' }}",
+            "Fecha": "={{ $now.format('yyyy-LL-dd') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Error ID",
+              "displayName": "Error ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Lead",
+              "displayName": "Lead",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Tipo de Error",
+              "displayName": "Tipo de Error",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Fallo API OpenAI",
+                  "value": "Fallo API OpenAI"
+                },
+                {
+                  "name": "Datos Incompletos",
+                  "value": "Datos Incompletos"
+                },
+                {
+                  "name": "Fallo API Gmail",
+                  "value": "Fallo API Gmail"
+                },
+                {
+                  "name": "Otros",
+                  "value": "Otros"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Mensaje de Error",
+              "displayName": "Mensaje de Error",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Resuelto",
+              "displayName": "Resuelto",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "494853cc-2b42-4267-b85d-4c18a7e441d1",
+      "name": "Registrar Error - Fallo IA",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2,
+      "position": [
+        896,
+        560
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "qESfpQLxh9aw4dTM",
+          "name": "Airtable account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appPfNOT80mR2IiJO",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl4Fm6akfDKUblrv",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Nuevo Lead Pendiente').item.json.id }}",
+            "Estado": "Error - Fallo IA"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": []
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "e31800c2-ddcc-4039-b335-40274e6017c7",
+      "name": "Actualizar Lead - Error IA",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2,
+      "position": [
+        1248,
+        560
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "qESfpQLxh9aw4dTM",
+          "name": "Airtable account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $('Nuevo Lead Pendiente').first().json;\nconst salidaIA = $input.first().json;\n\nvar contenido = '';\nif (salidaIA && salidaIA.message && salidaIA.message.content) {\n  contenido = salidaIA.message.content;\n} else if (salidaIA && salidaIA.choices && salidaIA.choices[0] && salidaIA.choices[0].message && salidaIA.choices[0].message.content) {\n  contenido = salidaIA.choices[0].message.content;\n} else if (salidaIA && salidaIA.content) {\n  contenido = salidaIA.content;\n} else if (salidaIA && salidaIA.text) {\n  contenido = salidaIA.text;\n}\n\nvar respuesta;\nif (typeof contenido === 'object' && contenido !== null) {\n  respuesta = contenido;\n} else {\n  var texto = String(contenido).trim();\n  texto = texto.replace(/^```json/i, '');\n  texto = texto.replace(/^```/, '');\n  texto = texto.replace(/```$/, '');\n  texto = texto.trim();\n  respuesta = JSON.parse(texto);\n}\n\nreturn [{\n  json: {\n    id: lead.id,\n    'Lead ID': lead['Lead ID'],\n    Nombre: lead.Nombre,\n    Email: lead.Email,\n    Empresa: lead.Empresa,\n    Cargo: lead.Cargo,\n    'Presupuesto Estimado': lead['Presupuesto Estimado'],\n    Empleados: lead.Empleados,\n    Fuente: lead.Fuente,\n    Mensaje: lead.Mensaje,\n    'Email Vendedor': lead['Email Vendedor'],\n    'Thread ID Gmail': lead['Thread ID Gmail'],\n    clasificacion: respuesta.clasificacion,\n    score: respuesta.score,\n    razonamiento: respuesta.razonamiento,\n    accion_recomendada: respuesta.accion_recomendada\n  }\n}];"
+      },
+      "id": "e8681121-84e8-4ed7-a3f6-6f316669034d",
+      "name": "Interpretar Respuesta IA",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        160
+      ],
+      "notesInFlow": true,
+      "onError": "continueErrorOutput",
+      "notes": "Si la IA devolviera un JSON malformado, este nodo tambien falla por la salida de error y cae en el mismo registro de 'Error - Fallo IA'."
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appPfNOT80mR2IiJO",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl4Fm6akfDKUblrv",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "Estado": "Procesado por IA",
+            "Clasificacion IA": "={{ $json.clasificacion }}",
+            "Score IA": "={{ $json.score }}",
+            "Razonamiento IA": "={{ $json.razonamiento }}",
+            "Accion Recomendada IA": "={{ $json.accion_recomendada }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": []
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "4a855c60-eb9d-47ea-9fdc-a10df61189e2",
+      "name": "Actualizar Lead - Procesado por IA",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2,
+      "position": [
+        1072,
+        160
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "qESfpQLxh9aw4dTM",
+          "name": "Airtable account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "={{ $json.fields['Email Vendedor'][0] }}",
+        "subject": "=Aprobacion requerida: Lead {{  $json.fields['Lead ID'] }} - {{  $json.fields['Clasificacion IA'] }}",
+        "message": "=Se requiere tu aprobacion para contactar a este lead.\n\nLead: {{  $json.fields.Nombre }} ({{  $json.fields.Empresa }})\nCargo: {{  $json.fields.Cargo }}\nPresupuesto estimado: USD {{  $json.fields['Presupuesto Estimado'] }}\nEmpleados: {{  $json.fields.Empleados }}\nFuente: {{  $json.fields.Fuente }}\n\nClasificacion de la IA: {{  $json.fields['Clasificacion IA'] }} (score {{  $json.fields['Score IA'] }}/100)\nRazonamiento: {{  $json.fields['Razonamiento IA'] }}\nAccion recomendada: {{  $json.fields['Accion Recomendada IA'] }}\n\nMensaje original del lead:\n\"{{ $json.fields.Mensaje }}\"\n\n¿Aprobas que le enviemos la respuesta al cliente final?",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Aprobar",
+            "disapproveLabel": "Rechazar"
+          }
+        },
+        "options": {}
+      },
+      "id": "748ac621-0950-49f7-82b3-45e3dac78166",
+      "name": "Enviar Aprobación y Esperar",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1328,
+        160
+      ],
+      "webhookId": "41dfc17b-8515-4aac-a038-6dd0d7e56b62",
+      "notesInFlow": true,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ty3XJCLrOKIF9Uz3",
+          "name": "Gmail account"
+        }
+      },
+      "notes": "Punto HITL: el workflow se pausa aca. El destinatario sale del campo dinamico 'Email Vendedor' (lookup), nunca hardcodeado. No sigue hasta que el vendedor hace click en Aprobar/Rechazar en el mail."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "c1-aprobado",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c30fa199-876c-4d52-95ea-bf63c9aeee85",
+      "name": "¿Aprobado por Humano?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1584,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appPfNOT80mR2IiJO",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl4Fm6akfDKUblrv",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Actualizar Lead - Procesado por IA').item.json.id }}",
+            "Estado": "Aprobado por Humano"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": []
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "59d23191-2b18-4395-a5bd-9a6d0d0e6057",
+      "name": "Actualizar Lead - Aprobado",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        64
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "qESfpQLxh9aw4dTM",
+          "name": "Airtable account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "c1-es-vip",
+              "leftValue": "={{ $('Actualizar Lead - Procesado por IA').item.json.fields['Clasificacion IA'] }}",
+              "rightValue": "VIP",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "be03c020-3b69-4ec7-946b-2ffeeac6d9c9",
+      "name": "¿Es Lead VIP?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2112,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Actualizar Lead - Procesado por IA').item.json.fields.Email }}",
+        "subject": "=¡Bienvenido/a a nuestro programa VIP, {{ $('Actualizar Lead - Procesado por IA').item.json.fields.Nombre }}!",
+        "message": "=Hola {{ $('Actualizar Lead - Procesado por IA').item.json.fields.Nombre }},\n\nGracias por contactarte con nosotros desde {{ $('Actualizar Lead - Procesado por IA').item.json.fields.Empresa }}. Por el perfil de tu consulta, activamos atencion prioritaria para tu cuenta: un Ejecutivo de Cuentas senior de nuestro equipo comercial se va a poner en contacto con vos dentro de las proximas 4 horas habiles para conversar sobre:\n\n\"{{ $('Actualizar Lead - Procesado por IA').item.json.fields.Mensaje }}\"\n\nVamos a preparar una propuesta a medida considerando el volumen y los objetivos de {{ $('Actualizar Lead - Procesado por IA').item.json.fields.Empresa }}.\n\nSaludos,\nEquipo Comercial — Atencion VIP",
+        "options": {}
+      },
+      "id": "ffe8d810-622c-4c12-aaba-801d1af31a48",
+      "name": "Enviar Email al Cliente VIP",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2368,
+        -16
+      ],
+      "notesInFlow": true,
+      "webhookId": "e20af97d-4236-4559-b93a-6bc662a59c9f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ty3XJCLrOKIF9Uz3",
+          "name": "Gmail account"
+        }
+      },
+      "notes": "Version premium: SLA de 4hs y tono distinto. Misma logica de threadId que la version estandar."
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Actualizar Lead - Procesado por IA').item.json.fields.Email }}",
+        "subject": "=Gracias por tu consulta, {{ $('Actualizar Lead - Procesado por IA').item.json.fields.Nombre }}",
+        "message": "=Hola {{ $('Actualizar Lead - Procesado por IA').item.json.fields.Nombre }},\n\nGracias por contactarte con nosotros desde {{ $('Actualizar Lead - Procesado por IA').item.json.fields.Empresa }}.\n\nUn miembro de nuestro equipo comercial se va a poner en contacto con vos a la brevedad para conversar sobre tu consulta:\n\"{{ $('Actualizar Lead - Procesado por IA').item.json.fields.Mensaje }}\"\n\nSaludos,\nEquipo Comercial",
+        "options": {}
+      },
+      "id": "cdc8ada4-5212-4ada-8a06-0639e2ef2773",
+      "name": "Enviar Email al Cliente Estándar",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2368,
+        256
+      ],
+      "notesInFlow": true,
+      "webhookId": "db24cc13-ae53-4a2d-b2d4-ad1149662058",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ty3XJCLrOKIF9Uz3",
+          "name": "Gmail account"
+        }
+      },
+      "notes": "options.threadId mapea el hilo: si 'Thread ID Gmail' esta vacio arranca una conversacion nueva; si ya existe, responde dentro del mismo hilo."
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appPfNOT80mR2IiJO",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl4Fm6akfDKUblrv",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Actualizar Lead - Procesado por IA').item.json.id }}",
+            "Estado": "Enviado",
+            "Thread ID Gmail": "={{ $json.threadId }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": []
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "38d409ea-d885-4e50-bb35-f872f22f4f87",
+      "name": "Guardar Thread ID y Estado Enviado",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2,
+      "position": [
+        2624,
+        64
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "qESfpQLxh9aw4dTM",
+          "name": "Airtable account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appPfNOT80mR2IiJO",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl4Fm6akfDKUblrv",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Actualizar Lead - Procesado por IA').item.json.id }}",
+            "Estado": "Rechazado por Humano"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": []
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "c1fecaa3-e18e-448a-8c70-56f63d3919c0",
+      "name": "Actualizar Lead - Rechazado",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        320
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "qESfpQLxh9aw4dTM",
+          "name": "Airtable account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## ⚠️ Manejo de errores — Datos incompletos\nSi falta Nombre, Email, Presupuesto Estimado o Empleados, el lead nunca llega a la IA.\nSe registra el error en la tabla Errores y se corta la ejecucion de esta rama.",
+        "height": 300,
+        "width": 380,
+        "color": 5
+      },
+      "id": "07083887-9b3a-423e-97dd-2ccaf1ecf273",
+      "name": "Nota - Errores Datos",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        48,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 📚 RAG — Base de conocimiento\nAntes de clasificar, el flujo recupera ENTERA la tabla Criterios VIP de Airtable y arma un texto con las reglas activas.\nEse texto se inyecta en el prompt de sistema de la IA: cambiar un criterio en Airtable no requiere tocar el workflow.",
+        "height": 260,
+        "width": 500,
+        "color": 6
+      },
+      "id": "359c9c6b-6df2-4703-a125-962e3945e3d2",
+      "name": "Nota - RAG",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🧠 Motor de IA + resiliencia\nPrompt 100% dinamico (system+user) con variables del lead + RAG.\nMax Tokens=300, modelo economico.\nSi OpenAI falla o responde algo no-JSON, la ejecucion cae por la salida de error y se registra en Errores.",
+        "height": 260,
+        "width": 520,
+        "color": 4
+      },
+      "id": "059c563d-90ad-42c2-9b01-1215379a80b4",
+      "name": "Nota - Motor IA",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        528,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🧍 Human-in-the-loop\nEl flujo se detiene aca y espera que el vendedor asignado (email dinamico via lookup, no hardcodeado) apruebe o rechace desde Gmail antes de contactar al cliente final.",
+        "height": 220,
+        "width": 320,
+        "color": 3
+      },
+      "id": "b5931247-e704-4035-9eb4-2b15e3f1cd0b",
+      "name": "Nota - HITL",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 👑 Diferenciacion VIP\nRecien aca la clasificacion se nota tambien del lado del cliente: mismo dato (Clasificacion IA), dos plantillas de mail distintas (tono y SLA). Sin esta rama, VIP solo cambiaba el mail interno de aprobacion.",
+        "height": 236,
+        "width": 340,
+        "color": 6
+      },
+      "id": "0351eed5-a61b-452d-a051-16e11b015761",
+      "name": "Nota - VIP",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2208,
+        -304
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Nuevo Lead Pendiente": {
+      "main": [
+        [
+          {
+            "node": "Validar Datos Completos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar Datos Completos": {
+      "main": [
+        [
+          {
+            "node": "Recuperar Criterios VIP",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar Error - Datos Incompletos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar Error - Datos Incompletos": {
+      "main": [
+        [
+          {
+            "node": "Actualizar Lead - Error Datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recuperar Criterios VIP": {
+      "main": [
+        [
+          {
+            "node": "Formatear Criterios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatear Criterios": {
+      "main": [
+        [
+          {
+            "node": "Clasificar Lead con IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clasificar Lead con IA": {
+      "main": [
+        [
+          {
+            "node": "Interpretar Respuesta IA",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar Error - Fallo IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Interpretar Respuesta IA": {
+      "main": [
+        [
+          {
+            "node": "Actualizar Lead - Procesado por IA",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar Error - Fallo IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar Error - Fallo IA": {
+      "main": [
+        [
+          {
+            "node": "Actualizar Lead - Error IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar Lead - Procesado por IA": {
+      "main": [
+        [
+          {
+            "node": "Enviar Aprobación y Esperar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar Aprobación y Esperar": {
+      "main": [
+        [
+          {
+            "node": "¿Aprobado por Humano?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Aprobado por Humano?": {
+      "main": [
+        [
+          {
+            "node": "Actualizar Lead - Aprobado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Actualizar Lead - Rechazado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar Lead - Aprobado": {
+      "main": [
+        [
+          {
+            "node": "¿Es Lead VIP?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es Lead VIP?": {
+      "main": [
+        [
+          {
+            "node": "Enviar Email al Cliente VIP",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar Email al Cliente Estándar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar Email al Cliente VIP": {
+      "main": [
+        [
+          {
+            "node": "Guardar Thread ID y Estado Enviado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar Email al Cliente Estándar": {
+      "main": [
+        [
+          {
+            "node": "Guardar Thread ID y Estado Enviado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "06795e04-31cb-481f-9649-f9023e407b68",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "55c2100ce32706a2d07b93b8fd7ac16eadf7610a6eb99c0d9a13203af78bfba2"
+  },
+  "nodeGroups": [],
+  "id": "AMGMRB5LsAiw5nIC",
+  "tags": []
+}
