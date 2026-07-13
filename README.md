@@ -1,3 +1,5 @@
+Link Airtable : https://airtable.com/invite/l?inviteId=invSS3gWz4rzi5ajA&inviteToken=33c83930edc3f5bfc298555971460bba07341efcdb95f5a58a8731ba2a1b0adb&utm_medium=email&utm_source=product_team&utm_content=transactional-alerts
+
 # Clasificación de Leads VIP — Ecosistema de Automatización IA -
 
 Trabajo final del curso de Automatización con n8n. Un solo workflow que dispara, clasifica leads con
@@ -10,6 +12,7 @@ escribe al cliente por Gmail — todo sin intervención manual salvo el punto de
 🗄️ **Esquema y CSV de Airtable:** [`airtable/`](airtable/)
 🔗 **Base de Airtable (modo lectura):** _[[Link aca ]](https://airtable.com/invite/l?inviteId=invSS3gWz4rzi5ajA&inviteToken=33c83930edc3f5bfc298555971460bba07341efcdb95f5a58a8731ba2a1b0adb&utm_medium=email&utm_source=product_team&utm_content=transactional-alerts)_
 📸 **Evidencia de pruebas:** [`screenshots/`](screenshots/) — checklist en [`screenshots/CHECKLIST.md`](screenshots/CHECKLIST.md)
+
 
 ## Stack
 
