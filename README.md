@@ -8,7 +8,7 @@ escribe al cliente por Gmail — todo sin intervención manual salvo el punto de
 🗺️ **Diagrama de arquitectura:** [`docs/arquitectura.svg`](docs/arquitectura.svg) · [`docs/arquitectura.md`](docs/arquitectura.md)
 ⚙️ **Workflow de n8n:** [`n8n/workflow_clasificacion_leads_vip.json`](n8n/workflow_clasificacion_leads_vip.json)
 🗄️ **Esquema y CSV de Airtable:** [`airtable/`](airtable/)
-🔗 **Base de Airtable (modo lectura):** _[completar con el link cuando la base esté publicada]_
+🔗 **Base de Airtable (modo lectura):** _[[completar con el link cuando la base esté publicada]](https://airtable.com/invite/l?inviteId=invSS3gWz4rzi5ajA&inviteToken=33c83930edc3f5bfc298555971460bba07341efcdb95f5a58a8731ba2a1b0adb&utm_medium=email&utm_source=product_team&utm_content=transactional-alerts)_
 📸 **Evidencia de pruebas:** [`screenshots/`](screenshots/) — checklist en [`screenshots/CHECKLIST.md`](screenshots/CHECKLIST.md)
 
 ## Stack
