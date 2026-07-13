@@ -1,3 +1,6 @@
+
+link airtable :https://airtable.com/invite/l?inviteId=invSS3gWz4rzi5ajA&inviteToken=33c83930edc3f5bfc298555971460bba07341efcdb95f5a58a8731ba2a1b0adb&utm_medium=email&utm_source=product_team&utm_content=transactional-alerts
+
 # Esquema de Airtable — Clasificación de Leads VIP
 
 Base sugerida: **CRM Leads VIP**
