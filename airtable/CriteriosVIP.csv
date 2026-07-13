@@ -1,0 +1,6 @@
+Criterio,Descripcion,Activo
+Presupuesto Alto,El lead es VIP si el Presupuesto Estimado supera los 10.000 USD.,checked
+Empresa Grande,El lead es VIP si la empresa tiene mas de 50 empleados.,checked
+Cargo Directivo,"El lead es VIP si el Cargo corresponde a un rol directivo o gerencial (CEO, Director, Gerente, Dueño, etc.).",checked
+Cliente No Real,"Si el mensaje del lead sugiere spam, una prueba o ausencia de intencion real de compra, clasificar como Descartado en lugar de VIP o Estandar.",checked
+Referido Prioritario,"Los leads que llegan por referido de un cliente actual suman prioridad adicional al score, aunque no cumplan los otros criterios.",

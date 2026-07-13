@@ -1,0 +1,2 @@
+Error ID,Lead,Tipo de Error,Mensaje de Error,Fecha,Resuelto
+ERR-001,LEAD-010,Fallo API OpenAI,"Error 429: se excedió el límite de solicitudes (rate limit) al llamar a la API de OpenAI.",2026-06-24,checked
